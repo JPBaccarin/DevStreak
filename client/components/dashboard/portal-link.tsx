@@ -36,10 +36,10 @@ export function PortalLink({ userId, title, url }: PortalLinkProps) {
   const googleFaviconUrl = `https://www.google.com/s2/favicons?sz=128&domain=${domain}`;
 
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" onClick={handleClick} className="block">
-      <Card className="group cursor-pointer hover:ring-primary/50 transition-all duration-300 bg-card/40 backdrop-blur-sm border-none ring-1 ring-border/50 overflow-hidden">
+    <a href={url} target="_blank" rel="noopener noreferrer" onClick={handleClick} className="block group">
+      <Card className="cursor-pointer hover:ring-1 hover:ring-primary/20 transition-all duration-300 shadow-sm overflow-hidden h-full">
         <CardContent className="p-4 flex flex-col items-center text-center gap-3">
-          <div className="relative h-16 w-16 rounded-2xl bg-white p-3 shadow-sm flex items-center justify-center transition-transform group-hover:scale-110">
+          <div className="relative h-16 w-16 rounded-md bg-muted p-3 shadow-xs border flex items-center justify-center transition-transform group-hover:scale-105">
             {imgStatus === "clearbit" && (
               <img
                 src={clearbitUrl}
@@ -69,12 +69,10 @@ export function PortalLink({ userId, title, url }: PortalLinkProps) {
             </div>
           </div>
           <div>
-            <h3 className="text-xs font-black uppercase tracking-widest text-foreground truncate w-full max-w-[100px]">
+            <h3 className="text-[10px] font-black uppercase tracking-widest text-foreground truncate w-full max-w-25">
               {title}
             </h3>
-            <p className="text-[10px] text-muted-foreground mt-0.5 truncate w-full max-w-[100px] opacity-60">
-              Acesso Rápido
-            </p>
+            <p className="text-[9px] text-muted-foreground mt-0.5 truncate w-full max-w-25 opacity-60">Acesso Rápido</p>
           </div>
         </CardContent>
       </Card>

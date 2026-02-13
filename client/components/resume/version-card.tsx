@@ -9,13 +9,19 @@ import { ptBR } from "date-fns/locale";
 import Link from "next/link";
 import { deleteResumeVersionAction } from "@/lib/actions/resume";
 import { toast } from "sonner";
+import dynamic from "next/dynamic";
+
+const DownloadPDFButton = dynamic(() => import("./download-pdf-button").then((mod) => mod.DownloadPDFButton), {
+  ssr: false,
+});
 
 interface VersionCardProps {
   resume: any;
   userId: string;
+  masterData?: any;
 }
 
-export function VersionCard({ resume, userId }: VersionCardProps) {
+export function VersionCard({ resume, userId, masterData }: VersionCardProps) {
   const handleDelete = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -29,72 +35,132 @@ export function VersionCard({ resume, userId }: VersionCardProps) {
     }
   };
 
+  // Preparar dados para o PDF se masterData estiver disponível
+  let DownloadComponent = null;
+
+  if (masterData) {
+    const educationIds = resume.educationIds ? JSON.parse(resume.educationIds) : [];
+    const projectIds = resume.projectIds ? JSON.parse(resume.projectIds) : [];
+    const skillIds = resume.skillIds ? JSON.parse(resume.skillIds) : [];
+    const languageIds = resume.languageIds ? JSON.parse(resume.languageIds) : [];
+
+    const education = educationIds
+      .map((id: string) => masterData.education.find((e: any) => e.id === id))
+      .filter(Boolean);
+    const projects = projectIds.map((id: string) => masterData.projects.find((p: any) => p.id === id)).filter(Boolean);
+    const skills = (masterData.skills || []).filter((e: any) => skillIds.includes(e.id));
+    const languages = languageIds
+      .map((id: string) => masterData.languages.find((l: any) => l.id === id))
+      .filter(Boolean);
+
+    const userData = { name: masterData.userName };
+    const profile = masterData.profile;
+    const fileName = `Curriculo_${resume.title.replace(/\s+/g, "_")}.pdf`;
+
+    DownloadComponent = (
+      <DownloadPDFButton
+        userData={userData}
+        profile={profile}
+        education={education}
+        projects={projects}
+        skills={skills}
+        languages={languages}
+        fileName={fileName}
+        label={
+          <>
+            <RiPrinterLine size={14} /> PDF
+          </>
+        }
+        className="h-9 gap-2 font-bold text-[10px] uppercase tracking-widest transition-all"
+      />
+    );
+  }
+
   return (
     <div className="group relative">
-      <Card className="border-none ring-1 ring-border/50 bg-card/40 backdrop-blur-xl hover:ring-primary/40 transition-all cursor-pointer overflow-hidden flex flex-col shadow-2xl h-64">
+      <Card className="hover:ring-1 py-0 hover:ring-primary/20 transition-all cursor-pointer overflow-hidden flex flex-col shadow-sm h-72 group">
         <Link href={`/resume/${resume.id}`} className="flex-1 flex flex-col">
-          <CardHeader className="p-0 h-32 bg-linear-to-br from-primary/5 to-primary/20 relative overflow-hidden flex items-center justify-center border-b border-border/20">
-            {/* Efeito de Vidro no Topo */}
-            <div className="absolute inset-0 bg-grid-slate-900/[0.04] bg-[size:20px_20px]" />
+          <CardHeader className="p-0 h-32 bg-muted relative overflow-hidden flex items-center justify-center border-b">
+            <div className="absolute inset-0 bg-grid-slate-900/[0.03] bg-size-[20px_20px]" />
             <div className="absolute inset-0 bg-linear-to-t from-background/80 to-transparent" />
 
-            <RiLayout6Line
-              size={48}
-              className="text-primary/40 group-hover:text-primary group-hover:scale-110 transition-all duration-500 z-10"
-            />
+            <div className="relative z-10 p-4 rounded bg-background border shadow-sm group-hover:scale-105 transition-transform duration-300">
+              <RiLayout6Line size={32} className="text-primary/70 group-hover:text-primary" />
+            </div>
 
-            <div className="absolute top-3 right-3 z-20 flex gap-2 -translate-y-2.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
-              <Button variant="destructive" size="icon" className="h-7 w-7 shadow-lg" onClick={handleDelete}>
+            <div className="absolute top-2 right-2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300">
+              <Button
+                variant="destructive"
+                size="icon"
+                className="h-8 w-8 shadow-sm"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  handleDelete(e);
+                }}
+              >
                 <RiDeleteBin7Line size={14} />
               </Button>
             </div>
 
-            <div className="absolute top-3 left-3 z-20">
+            <div className="absolute top-2 left-2 z-20">
               <Badge
-                className={`text-[8px] font-black tracking-widest border-none px-2 shadow-sm ${
+                className={`text-[8px] font-black tracking-widest border-none px-2 py-0.5 shadow-sm ${
                   resume.isMain ? "bg-emerald-500 text-white" : "bg-primary text-primary-foreground"
                 }`}
               >
-                {resume.isMain ? "PRINCIPAL" : "VERSÃO"}
+                {resume.isMain ? "MASTER" : "TARGETED"}
               </Badge>
             </div>
           </CardHeader>
 
-          <CardContent className="p-5 flex flex-col justify-between flex-1">
-            <div className="space-y-1">
-              <h4 className="font-black text-sm text-foreground group-hover:text-primary transition-colors leading-tight line-clamp-1">
+          <CardContent className="p-6 pb-2 flex flex-col flex-1">
+            <div className="space-y-2">
+              <h4 className="font-bold text-sm text-foreground group-hover:text-primary transition-colors leading-tight line-clamp-2 uppercase">
                 {resume.title}
               </h4>
-              <p className="text-[10px] text-muted-foreground font-medium flex items-center gap-1">
-                <RiTimeLine size={10} />
-                {resume.updatedAt
-                  ? formatDistanceToNow(new Date(resume.updatedAt), { addSuffix: true, locale: ptBR })
-                  : "Recente"}
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between pt-4 mt-auto border-t border-border/10">
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 gap-2 font-bold text-[10px] bg-background/50 hover:bg-primary/10 hover:text-primary hover:border-primary/30 transition-all"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    window.open(`/resume/${resume.id}/print`, "_blank");
-                  }}
-                >
-                  <RiPrinterLine size={14} />
-                  PDF
-                </Button>
-              </div>
-
-              <div className="h-8 w-8 bg-primary/10 rounded-full flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all shadow-sm">
-                <RiPencilLine size={16} />
+              <div className="flex items-center gap-3">
+                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest flex items-center gap-1.5 opacity-60">
+                  <RiTimeLine size={10} className="text-primary" />
+                  {resume.updatedAt
+                    ? formatDistanceToNow(new Date(resume.updatedAt), { addSuffix: true, locale: ptBR })
+                    : "Recente"}
+                </p>
               </div>
             </div>
           </CardContent>
         </Link>
+
+        {/* Footer Actions */}
+        <div className="px-6 pb-6 pt-2 mt-auto flex items-center justify-between gap-4">
+          <div className="flex-1">
+            {DownloadComponent ? (
+              DownloadComponent
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full h-9 gap-2 font-bold text-[10px] uppercase tracking-widest"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.open(`/resume/${resume.id}/print`, "_blank");
+                }}
+              >
+                <RiPrinterLine size={14} />
+                Export PDF
+              </Button>
+            )}
+          </div>
+
+          <Link href={`/resume/${resume.id}`}>
+            <Button
+              size="icon"
+              className="h-9 w-9 bg-primary shadow-sm hover:scale-105 active:scale-95 transition-transform"
+            >
+              <RiPencilLine size={16} />
+            </Button>
+          </Link>
+        </div>
       </Card>
     </div>
   );

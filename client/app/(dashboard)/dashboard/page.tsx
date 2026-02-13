@@ -99,10 +99,10 @@ export default async function DashboardPage() {
             <input
               type="text"
               placeholder="Buscar vagas, tarefas..."
-              className="h-10 w-64 rounded-lg bg-card border px-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all outline-none"
+              className="h-10 w-64 rounded-md bg-muted/50 border px-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all outline-none shadow-xs"
             />
           </div>
-          <Button variant="outline" size="icon" className="rounded-lg relative border-none ring-1 ring-border/50">
+          <Button variant="outline" size="icon" className="relative shadow-sm">
             <RiNotification3Line size={20} />
             <span className="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-primary animate-pulse" />
           </Button>
@@ -112,7 +112,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Metas Diárias - Lado Esquerdo (2/3) */}
         <div className="lg:col-span-2 space-y-8">
-          <Card className="border-none bg-card/40 backdrop-blur-sm shadow-xl ring-1 ring-border/50">
+          <Card className="shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-md bg-emerald-500/10 text-emerald-500">
@@ -151,7 +151,7 @@ export default async function DashboardPage() {
                     </h4>
                     <span className="text-[9px] text-primary/70 font-bold">VAGAS & FREELANCE</span>
                   </div>
-                  <span className="text-[10px] text-primary font-bold bg-primary/10 px-2 py-1 rounded">
+                  <span className="text-[10px] text-primary font-bold bg-primary/5 px-2 py-1 rounded-sm border border-primary/10">
                     GANHE XP AO EXPLORAR
                   </span>
                 </div>
@@ -169,7 +169,7 @@ export default async function DashboardPage() {
         {/* Barra Lateral Direita (1/3) */}
         <div className="space-y-8">
           {/* Resumo do Funil */}
-          <Card className="border-none bg-card/40 backdrop-blur-sm shadow-xl ring-1 ring-border/50">
+          <Card className="shadow-sm">
             <Link href="/jobs">
               <Button variant="link" size="sm" className="text-primary p-0">
                 Ver Tudo
@@ -182,7 +182,7 @@ export default async function DashboardPage() {
                   return (
                     <div
                       key={item.stage}
-                      className="flex items-center justify-between p-3 rounded-lg bg-background/30 border border-transparent hover:border-border transition-all"
+                      className="flex items-center justify-between p-3 rounded-md bg-muted/50 border border-transparent hover:border-border transition-all shadow-xs"
                     >
                       <div className="flex items-center gap-3">
                         <div className={`h-2.5 w-2.5 rounded-full ${config.color}`} />
@@ -199,17 +199,14 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Próximos Eventos */}
-          <Card className="border-none bg-card/40 backdrop-blur-sm shadow-xl ring-1 ring-border/50 overflow-hidden">
+          <Card className="shadow-sm overflow-hidden">
             <CardHeader>
               <CardTitle className="text-lg font-bold">Próximos Eventos</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
               {data.events.length > 0 ? (
                 data.events.map((event) => (
-                  <div
-                    key={event.id}
-                    className="p-4 bg-primary/10 border-l-4 border-primary border-b border-border/10 last:border-b-0"
-                  >
+                  <div key={event.id} className="p-4 bg-primary/5 border-l-4 border-primary border-b last:border-b-0">
                     <div className="flex justify-between items-start">
                       <div>
                         <span className="text-xs font-bold text-primary uppercase tracking-wider">
@@ -245,7 +242,7 @@ export default async function DashboardPage() {
             <div className="flex items-center justify-between">
               <h3 className="font-bold">Atividade Recente</h3>
               <div className="flex gap-2 text-[10px] bg-muted/50 p-1 rounded-md">
-                <span className="bg-card px-2 py-0.5 rounded shadow-sm font-bold">Geral</span>
+                <span className="bg-card px-2 py-0.5 rounded-sm shadow-xs font-bold border">Geral</span>
               </div>
             </div>
             <div className="space-y-3">
@@ -253,7 +250,7 @@ export default async function DashboardPage() {
                 data.activities.map((activity) => (
                   <div
                     key={activity.id}
-                    className="flex items-center gap-3 p-3 rounded-lg bg-card/20 border border-border/30 hover:bg-card/40 transition-all cursor-pointer"
+                    className="flex items-center gap-3 p-3 rounded-md bg-card border shadow-sm hover:bg-muted/50 transition-all cursor-pointer"
                   >
                     <div className="h-10 w-10 rounded-md bg-white flex items-center justify-center p-2 shadow-sm">
                       <RiTimeLine size={20} className="text-primary" />

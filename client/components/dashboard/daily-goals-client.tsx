@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
+import { cn } from "@/lib/utils";
+
 interface Goal {
   id: string;
   title: string;
@@ -59,11 +61,10 @@ export function DailyGoalsClient({ initialGoals, userId }: DailyGoalsClientProps
           <div
             key={goal.id}
             onClick={() => toggleGoal(goal.id, goal.completed)}
-            className={`flex items-center gap-3 p-4 rounded-lg border transition-all duration-200 cursor-pointer ${
-              goal.completed
-                ? "bg-primary/5 border-primary/20"
-                : "bg-background/50 border-border hover:border-primary/30"
-            }`}
+            className={cn(
+              "flex items-center gap-3 p-4 rounded-md border transition-all duration-200 cursor-pointer shadow-sm",
+              goal.completed ? "bg-primary/5 border-primary/20" : "bg-background border-border hover:border-primary/30",
+            )}
           >
             <div
               className={`h-5 w-5 rounded-md border flex items-center justify-center transition-colors ${
@@ -79,7 +80,7 @@ export function DailyGoalsClient({ initialGoals, userId }: DailyGoalsClientProps
         ))}
 
         {isAdding ? (
-          <div className="flex flex-col gap-2 p-4 rounded-lg border border-primary/30 bg-primary/5">
+          <div className="flex flex-col gap-2 p-4 rounded-md border border-primary/30 bg-primary/5 shadow-sm">
             <Input
               autoFocus
               placeholder="Ex: Enviar 3 candidaturas"
@@ -100,7 +101,7 @@ export function DailyGoalsClient({ initialGoals, userId }: DailyGoalsClientProps
         ) : (
           <button
             onClick={() => setIsAdding(true)}
-            className="flex items-center gap-3 p-4 rounded-lg border border-dashed border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-primary group"
+            className="flex items-center gap-3 p-4 rounded-md border border-dashed border-border hover:border-primary/50 hover:bg-primary/5 transition-all text-muted-foreground hover:text-primary group shadow-sm"
           >
             <RiAddLine size={18} className="group-hover:scale-110 transition-transform" />
             <span className="text-sm font-medium">Adicionar nova meta...</span>

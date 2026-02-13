@@ -10,7 +10,7 @@ import {
 } from "@/lib/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { PrintView } from "@/components/resume/print-view";
+import { ClientPrintWrapper } from "@/components/resume/client-print-wrapper";
 
 interface PrintPageProps {
   params: Promise<{
@@ -21,24 +21,24 @@ interface PrintPageProps {
 export default async function ResumePrintPage({ params }: PrintPageProps) {
   const { id } = await params;
 
-  // Buscar detalhes do resume
+  // Buscar detalhes do resume (Server Side)
   const [resume] = await db.select().from(resumes).where(eq(resumes.id, id)).limit(1);
 
   if (!resume) redirect("/resume");
 
   const userId = resume.userId;
 
-  // Buscar Perfil
+  // Buscar Perfil e Usuário (Server Side)
   const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, userId)).limit(1);
   const [userData] = await db.select().from(user).where(eq(user.id, userId)).limit(1);
 
-  // Parse IDs
+  // Parse IDs selecionados para esta versão
   const educationIds = resume.educationIds ? JSON.parse(resume.educationIds) : [];
   const projectIds = resume.projectIds ? JSON.parse(resume.projectIds) : [];
   const skillIds = resume.skillIds ? JSON.parse(resume.skillIds) : [];
   const languageIds = resume.languageIds ? JSON.parse(resume.languageIds) : [];
 
-  // Buscar Itens Selecionados simultaneamente
+  // Buscar Itens Selecionados simultaneamente (Server Side)
   const [education, projects, skills, languages] = await Promise.all([
     educationIds.length > 0
       ? db.select().from(resumeEducation).where(inArray(resumeEducation.id, educationIds))
@@ -54,8 +54,9 @@ export default async function ResumePrintPage({ params }: PrintPageProps) {
       : Promise.resolve([]),
   ]);
 
+  // Passa os dados limpos do servidor para o Wrapper do cliente que lida com o PDF
   return (
-    <PrintView
+    <ClientPrintWrapper
       userData={userData}
       profile={profile}
       education={education}

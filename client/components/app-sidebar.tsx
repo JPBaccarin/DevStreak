@@ -7,20 +7,32 @@ import {
   RiBriefcaseLine,
   RiCodeSSlashLine,
   RiFileTextLine,
-  RiLogoutBoxLine,
+  RiHistoryLine,
   RiSettings4Line,
-  RiSettings4Fill,
+  RiLogoutBoxLine,
   RiHome4Fill,
   RiBriefcaseFill,
   RiCodeSSlashFill,
   RiFileTextFill,
-  RiHistoryLine,
+  RiSettings4Fill,
 } from "@remixicon/react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { signOut, useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+} from "@/components/ui/sidebar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: RiHome4Line, activeIcon: RiHome4Fill },
@@ -47,66 +59,88 @@ export function AppSidebar() {
   };
 
   return (
-    <aside className="hidden h-screen w-64 flex-col border-r bg-card/50 backdrop-blur-xl p-6 md:flex">
-      <div className="mb-10 flex items-center gap-3 px-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/20 text-primary ring-1 ring-primary/40">
-          <RiCodeSSlashLine size={20} />
+    <Sidebar collapsible="icon" className="border-r bg-sidebar">
+      <SidebarHeader className="h-20 flex items-center justify-center px-4">
+        <div className="flex items-center gap-3 w-full px-2 mt-4">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground rotate-3 shadow-sm">
+            <RiCodeSSlashLine size={22} />
+          </div>
+          <span className="text-xl font-black tracking-tighter text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+            DevHub
+          </span>
         </div>
-        <span className="text-xl font-bold tracking-tight text-foreground">DevHub</span>
-      </div>
+      </SidebarHeader>
 
-      <nav className="flex-1 space-y-2">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          const Icon = isActive ? item.activeIcon : item.icon;
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel className="text-[10px] font-black uppercase tracking-widest opacity-50 px-4 mb-2">
+            Navegação Principal
+          </SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu className="gap-1 px-2">
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                const Icon = isActive ? item.activeIcon : item.icon;
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-all duration-200",
-                isActive
-                  ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
-              )}
+                return (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton
+                      render={<Link href={item.href} />}
+                      isActive={isActive}
+                      className={cn(
+                        "h-9 px-4 transition-all duration-200",
+                        isActive
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-bold"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground",
+                      )}
+                    >
+                      <Icon size={18} />
+                      <span className="text-sm tracking-tight">{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+
+      <SidebarFooter className="p-4 gap-4 border-t border-border/10">
+        <div className="flex items-center justify-between gap-2 px-2">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <Avatar className="h-9 w-9 ring-2 ring-primary/20 ring-offset-2 ring-offset-background transition-transform hover:scale-105">
+              <AvatarImage src={session?.user?.image || ""} alt={session?.user?.name || ""} />
+              <AvatarFallback className="bg-primary/10 text-primary font-black text-xs">
+                {session?.user?.name?.[0] || "U"}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col group-data-[collapsible=icon]:hidden">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 leading-none">
+                Minha Conta
+              </span>
+              <span className="text-xs font-bold text-emerald-500 flex items-center gap-1.5 mt-1">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                Online
+              </span>
+            </div>
+          </div>
+          <div className="group-data-[collapsible=icon]:hidden">
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <SidebarMenu className="px-2">
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={handleSignOut}
+              className="h-9 px-4 text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-colors group"
             >
-              <Icon size={20} />
-              {item.label}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-auto flex flex-col gap-4 border-t pt-6">
-        <div className="flex items-center gap-3 px-2">
-          <div className="h-10 w-10 overflow-hidden rounded-full ring-2 ring-primary/20">
-            {session?.user?.image ? (
-              <img src={session.user.image} alt={session.user.name} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-muted text-xs font-bold">
-                {session?.user?.name?.[0] || "D"}
-              </div>
-            )}
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-bold text-foreground leading-none">{session?.user?.name || "Usuário"}</span>
-            <span className="text-xs text-muted-foreground mt-1">Sênior Developer</span>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-between gap-2">
-          <ThemeToggle />
-          <Button
-            variant="ghost"
-            className="flex-1 justify-start gap-3 rounded-lg text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-            onClick={handleSignOut}
-          >
-            <RiLogoutBoxLine size={20} />
-            Sair
-          </Button>
-        </div>
-      </div>
-    </aside>
+              <RiLogoutBoxLine size={18} className="group-hover:translate-x-0.5 transition-transform" />
+              <span className="text-sm">Sair</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
   );
 }

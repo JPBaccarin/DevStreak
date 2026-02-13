@@ -40,42 +40,45 @@ export default async function ResumePage() {
   return (
     <div className="max-w-7xl mx-auto pb-20 animate-in fade-in duration-700 space-y-12">
       {/* Header Integrado */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <RiLayout6Line className="text-primary" size={32} />
-            <h1 className="text-4xl font-black tracking-tighter uppercase italic">Resumes</h1>
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-8 pb-4 border-b border-border/10">
+        <div className="space-y-2">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary shadow-xl ring-1 ring-primary/20">
+              <RiLayout6Line size={24} />
+            </div>
+            <div>
+              <h1 className="text-4xl font-black tracking-tight uppercase italic leading-none">Resumes</h1>
+              <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.4em] mt-1 pl-0.5 opacity-70">
+                Performance Portfolio Builder
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-muted-foreground font-black uppercase tracking-[0.3em] pl-1">
-            Build, Optimize & Convert
-          </p>
         </div>
 
-        <div className="flex items-center gap-4">
-          <div className="relative group hidden md:block">
-            <RiSearchLine
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors"
-              size={16}
-            />
-            <input
-              type="text"
-              placeholder="SEARCH VERSIONS..."
-              className="bg-card border-none ring-1 ring-border/50 rounded-2xl pl-10 pr-4 h-11 text-[10px] font-black tracking-widest focus:ring-primary focus:bg-card/80 transition-all outline-none w-72"
-            />
+        <div className="flex items-center gap-8 translate-y-1">
+          <div className="flex flex-col items-end gap-0.5">
+            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground opacity-50">
+              Saved Versions
+            </span>
+            <span className="text-2xl font-black italic text-primary leading-none">{resumeVersions.length}</span>
           </div>
+          <div className="h-8 w-px bg-border/20 mx-2 hidden md:block" />
           <CreateResumeDialog userId={userId} />
         </div>
       </header>
 
-      {/* Seção 1: Master Data (Agora Centralizada e Elegante) */}
+      {/* Seção 1: Master Data */}
       <section className="space-y-6">
         <div className="flex items-center gap-4 px-2">
-          <h2 className="text-sm font-black uppercase tracking-widest text-primary italic flex items-center gap-2">
-            <RiDatabase2Line size={16} /> Perfil Mestre (Master Data)
-          </h2>
-          <div className="h-px flex-1 bg-linear-to-r from-primary/20 to-transparent" />
+          <div className="flex items-center gap-2">
+            <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+            <h2 className="text-xs font-black uppercase tracking-[0.2em] text-foreground italic flex items-center gap-2">
+              <RiDatabase2Line size={14} className="text-primary" /> Perfil Mestre
+            </h2>
+          </div>
+          <div className="h-px flex-1 bg-linear-to-r from-primary/10 via-primary/5 to-transparent" />
         </div>
-        <div className="h-[600px] w-full">
+        <div className="h-150 w-full rounded-3xl overflow-hidden shadow-[0_0_50px_-12px_rgba(0,0,0,0.3)] ring-1 ring-border/20">
           <MasterProfilePanel userId={userId} data={masterData} />
         </div>
       </section>
@@ -107,7 +110,7 @@ export default async function ResumePage() {
           </CreateResumeDialog>
 
           {resumeVersions.map((resume) => (
-            <VersionCard key={resume.id} resume={resume} userId={userId} />
+            <VersionCard key={resume.id} resume={resume} userId={userId} masterData={masterData} />
           ))}
         </div>
 

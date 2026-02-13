@@ -12,9 +12,16 @@ interface PrintViewProps {
   languages: any[];
 }
 
-export function PrintView({ userData, profile, education, projects, skills, languages }: PrintViewProps) {
-  const hardSkills = skills.filter((s) => s.type === "hard");
-  const softSkills = skills.slice().filter((s) => s.type === "soft"); // slice to avoid mutation just in case
+export function PrintView({
+  userData,
+  profile,
+  education = [],
+  projects = [],
+  skills = [],
+  languages = [],
+}: PrintViewProps) {
+  const hardSkills = (skills || []).filter((s) => s.type === "hard");
+  const softSkills = (skills || []).slice().filter((s) => s.type === "soft"); // slice to avoid mutation just in case
 
   return (
     <div className="min-h-screen bg-white text-slate-900 p-12 max-w-[210mm] mx-auto print:p-0 print:m-0 font-sans break-words select-text">
@@ -42,7 +49,14 @@ export function PrintView({ userData, profile, education, projects, skills, lang
         }}
       />
 
-      <PrintActions />
+      <PrintActions
+        userData={userData}
+        profile={profile}
+        education={education}
+        projects={projects}
+        skills={skills}
+        languages={languages}
+      />
 
       {/* Cabeçalho */}
       <header className="border-b-2 border-slate-900 pb-6 mb-8">
