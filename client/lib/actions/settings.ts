@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { links } from "@/lib/db/schema";
+import { links, dailyGoals } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -10,6 +10,13 @@ import { revalidatePath } from "next/cache";
  */
 export async function getUserLinksAction(userId: string) {
   return await db.select().from(links).where(eq(links.userId, userId)).orderBy(links.createdAt);
+}
+
+/**
+ * Busca todas as metas diárias do usuário (ativas ou não).
+ */
+export async function getUserGoalsAction(userId: string) {
+  return await db.select().from(dailyGoals).where(eq(dailyGoals.userId, userId)).orderBy(dailyGoals.createdAt);
 }
 
 /**

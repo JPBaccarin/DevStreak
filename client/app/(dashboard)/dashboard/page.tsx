@@ -42,15 +42,13 @@ export default async function DashboardPage() {
   const data = await getDashboardData(userId);
   const userName = session.user.name.split(" ")[0] || "Dev";
 
-  // Cálculo de progresso das metas
-  const totalGoals = data.goals.length;
-  const completedGoals = data.goals.filter((g) => g.completed).length;
-  const progressPercentage = totalGoals > 0 ? Math.round((completedGoals / totalGoals) * 100) : 0;
+  // Cálculo de progresso em XP
+  const progressPercentage = data.totalXp > 0 ? Math.round((data.currentXp / data.totalXp) * 100) : 0;
 
   // Portais Fixos (Padrão do Sistema)
   const defaultJobLinks = [
     { name: "LinkedIn", url: "https://linkedin.com" },
-    { name: "Gupy", url: "https://gupy.io" },
+    { name: "Gupy", url: "https://portal.gupy.io/" },
     { name: "Glassdoor", url: "https://glassdoor.com" },
     { name: "Indeed", url: "https://indeed.com" },
     { name: "Programathor", url: "https://programathor.com.br" },
@@ -93,20 +91,6 @@ export default async function DashboardPage() {
           <h1 className="text-3xl font-black tracking-tight text-foreground">Bom dia, {userName}.</h1>
           <p className="text-muted-foreground mt-1">Sua central de controle para novas oportunidades.</p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-            <input
-              type="text"
-              placeholder="Buscar vagas, tarefas..."
-              className="h-10 w-64 rounded-md bg-muted/50 border px-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all outline-none shadow-xs"
-            />
-          </div>
-          <Button variant="outline" size="icon" className="relative shadow-sm">
-            <RiNotification3Line size={20} />
-            <span className="absolute top-2 right-2 flex h-2 w-2 rounded-full bg-primary animate-pulse" />
-          </Button>
-        </div>
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -135,8 +119,16 @@ export default async function DashboardPage() {
             <CardContent className="space-y-6">
               <div className="space-y-2">
                 <div className="flex justify-between text-sm font-medium">
-                  <span>Progresso Diário</span>
-                  <span className="text-emerald-500">{progressPercentage}%</span>
+                  <span className="flex items-center gap-2">
+                    Progresso de XP
+                    <Badge
+                      variant="outline"
+                      className="text-[10px] font-bold bg-primary/5 text-primary border-primary/20"
+                    >
+                      {data.currentXp} / {data.totalXp} XP
+                    </Badge>
+                  </span>
+                  <span className="text-emerald-500 font-bold">{progressPercentage}%</span>
                 </div>
                 <Progress value={progressPercentage} className="h-2 bg-muted/50" />
               </div>
@@ -170,23 +162,28 @@ export default async function DashboardPage() {
         <div className="space-y-8">
           {/* Resumo do Funil */}
           <Card className="shadow-sm">
-            <Link href="/jobs">
-              <Button variant="link" size="sm" className="text-primary p-0">
-                Ver Tudo
-              </Button>
-            </Link>
             <CardContent className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+                  Resumo do Funil
+                </h4>
+                <span className="text-[9px] text-primary/70 font-bold">CANDIDATURAS</span>
+              </div>
               {data.pipeline.length > 0 ? (
                 data.pipeline.map((item) => {
                   const config = pipelineConfig[item.stage] || { label: item.stage, color: "bg-muted" };
                   return (
+                    
                     <div
                       key={item.stage}
                       className="flex items-center justify-between p-3 rounded-md bg-muted/50 border border-transparent hover:border-border transition-all shadow-xs"
                     >
+                    
                       <div className="flex items-center gap-3">
                         <div className={`h-2.5 w-2.5 rounded-full ${config.color}`} />
                         <span className="text-sm font-medium text-muted-foreground">{config.label}</span>
+                        
+
                       </div>
                       <span className="text-lg font-bold text-foreground">{item.count}</span>
                     </div>
@@ -229,11 +226,7 @@ export default async function DashboardPage() {
                   <p className="text-xs text-muted-foreground">Nenhum evento agendado.</p>
                 </div>
               )}
-              <div className="p-4 text-center border-t border-border/10">
-                <Button variant="ghost" size="sm" className="text-muted-foreground text-xs w-full">
-                  Ver Calendário Completo
-                </Button>
-              </div>
+              
             </CardContent>
           </Card>
 

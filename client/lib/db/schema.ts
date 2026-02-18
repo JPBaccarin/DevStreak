@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean, uuid, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, uuid, integer, jsonb } from "drizzle-orm/pg-core";
 
 // --- Better Auth Schema ---
 
@@ -64,6 +64,7 @@ export const jobs = pgTable("jobs", {
   link: text("link"),
   stage: text("stage").notNull().default("saved"), // saved, applied, interviewing, offer, rejected
   description: text("description"),
+  scheduledDate: timestamp("scheduled_date"), // Data agendada para entrevista/teste
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -188,6 +189,7 @@ export const dailyGoals = pgTable("daily_goals", {
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  targetXp: integer("target_xp").notNull().default(10), // XP que a meta concede
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -226,4 +228,59 @@ export const activityLog = pgTable("activity_log", {
   description: text("description").notNull(),
   metadata: text("metadata"), // JSON string with extra IDs if needed
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// --- Perfil de Candidatura (usado pela extensão para auto-preenchimento) ---
+
+export const candidatureProfile = pgTable("candidature_profile", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  userId: text("user_id")
+    .notNull()
+    .unique() // Um perfil por usuário
+    .references(() => user.id, { onDelete: "cascade" }),
+
+  // Dados pessoais para formulários
+  phone: text("phone"), // Telefone/WhatsApp
+  city: text("city"), // Cidade
+  state: text("state"), // Estado (ex: SP)
+  country: text("country").default("Brasil"), // País
+  linkedinUrl: text("linkedin_url"), // URL do perfil LinkedIn
+  portfolioUrl: text("portfolio_url"), // Portfólio/GitHub
+
+  // Pretensão salarial
+  salaryExpectation: text("salary_expectation"), // ex: "8000" ou "8000-12000"
+  salaryCurrency: text("salary_currency").default("BRL"), // BRL, USD
+  salaryPeriod: text("salary_period").default("monthly"), // monthly, yearly
+
+  // Disponibilidade
+  availabilityDate: text("availability_date"), // ex: "Imediata" ou "30 dias"
+  workModality: text("work_modality"), // remoto, hibrido, presencial
+  workHours: text("work_hours").default("40"), // horas semanais
+
+  // Informações de diversidade (obrigatórias em muitos formulários)
+  hasdisability: boolean("has_disability").default(false),
+  disabilityType: text("disability_type"), // Tipo de deficiência, se houver
+  gender: text("gender"), // Gênero
+  ethnicity: text("ethnicity"), // Etnia/Raça
+
+  // Experiência e formação
+  yearsOfExperience: text("years_of_experience"), // ex: "3"
+  educationLevel: text("education_level"), // graduação, pós, etc.
+  currentCompany: text("current_company"), // Empresa atual (se houver)
+  currentRole: text("current_role"), // Cargo atual
+
+  // Respostas personalizadas para perguntas comuns (JSON)
+  // Formato: [{ pergunta: "...", resposta: "..." }]
+  customAnswers: text("custom_answers"),
+
+  // Carta de apresentação padrão
+  defaultCoverLetter: text("default_cover_letter"),
+
+  // Configurações de automação da extensão
+  autoApplyEnabled: boolean("auto_apply_enabled").default(false),
+  autoApplyDelay: integer("auto_apply_delay").default(3), // segundos entre ações
+  skipQuestionsWithoutAnswer: boolean("skip_questions_without_answer").default(true),
+
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });

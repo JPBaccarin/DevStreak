@@ -105,41 +105,26 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      <SidebarFooter className="p-4 gap-4 border-t border-border/10">
-        <div className="flex items-center justify-between gap-2 px-2">
-          <div className="flex items-center gap-3 overflow-hidden">
-            <Avatar className="h-9 w-9 ring-2 ring-primary/20 ring-offset-2 ring-offset-background transition-transform hover:scale-105">
-              <AvatarImage src={session?.user?.image || ""} alt={session?.user?.name || ""} />
-              <AvatarFallback className="bg-primary/10 text-primary font-black text-xs">
-                {session?.user?.name?.[0] || "U"}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex flex-col group-data-[collapsible=icon]:hidden">
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] opacity-40 leading-none">
-                Minha Conta
-              </span>
-              <span className="text-xs font-bold text-emerald-500 flex items-center gap-1.5 mt-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Online
-              </span>
-            </div>
+      <SidebarFooter className="p-4 border-t border-border/10">
+        <div className="flex items-center justify-between gap-3 px-2">
+          {/* Nome do Usuário */}
+          <div className="flex flex-col min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+            <span className="text-xs font-black truncate text-sidebar-foreground/80 uppercase tracking-wider">
+              {session?.user?.name || "Usuário"}
+            </span>
           </div>
-          <div className="group-data-[collapsible=icon]:hidden">
+
+          <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-4">
             <ThemeToggle />
+            <button
+              onClick={handleSignOut}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-colors"
+              title="Sair"
+            >
+              <RiLogoutBoxLine size={18} />
+            </button>
           </div>
         </div>
-
-        <SidebarMenu className="px-2">
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={handleSignOut}
-              className="h-9 px-4 text-sidebar-foreground/70 hover:bg-destructive/10 hover:text-destructive transition-colors group"
-            >
-              <RiLogoutBoxLine size={18} className="group-hover:translate-x-0.5 transition-transform" />
-              <span className="text-sm">Sair</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
   );

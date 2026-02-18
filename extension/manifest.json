@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "DevStreak - Rastreador de Vagas",
+  "version": "1.0.0",
+  "description": "Capture vagas do LinkedIn, Gupy e Indeed diretamente para o seu DevStreak.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DevStreak 🚀"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://www.linkedin.com/jobs/*",
+        "*://linkedin.com/jobs/*",
+        "*://*.gupy.io/*",
+        "*://www.indeed.com/*",
+        "*://br.indeed.com/*",
+        "*://www.catho.com.br/*",
+        "*://www.infojobs.com.br/*",
+        "*://vagas.com.br/*",
+        "*://*.vagas.com.br/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": ["storage", "activeTab", "notifications", "scripting"],
+  "host_permissions": [
+    "*://localhost/*",
+    "*://127.0.0.1/*",
+    "*://www.linkedin.com/*",
+    "*://linkedin.com/*",
+    "*://*.gupy.io/*",
+    "*://www.indeed.com/*",
+    "*://br.indeed.com/*",
+    "*://www.catho.com.br/*",
+    "*://www.infojobs.com.br/*",
+    "*://vagas.com.br/*",
+    "*://*.vagas.com.br/*"
+  ]
+}

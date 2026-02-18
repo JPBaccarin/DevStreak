@@ -39,18 +39,16 @@ export function CategoryManager({
     <Dialog>
       <DialogTrigger
         render={
-          <Button variant="outline" className="h-14 rounded-2xl px-6 font-bold gap-2">
-            <RiFolder3Line size={20} />
+          <Button variant="outline" className="gap-2">
+            <RiFolder3Line size={16} />
             Categorias
           </Button>
         }
       />
-      <DialogContent className="rounded-3xl border-2 sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Categorias do Currículo</DialogTitle>
-          <DialogDescription className="text-base">
-            Organize suas versões de currículo por especialidade.
-          </DialogDescription>
+          <DialogTitle>Categorias do Currículo</DialogTitle>
+          <DialogDescription>Organize suas versões de currículo por especialidade.</DialogDescription>
         </DialogHeader>
 
         <div className="flex gap-2 py-4">
@@ -58,33 +56,28 @@ export function CategoryManager({
             placeholder="Nova Categoria (ex: Tech Lead)"
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            className="rounded-xl h-11"
             onKeyDown={(e) => e.key === "Enter" && handleAdd()}
           />
-          <Button size="icon" onClick={handleAdd} className="h-11 w-11 rounded-xl shrink-0">
-            <RiAddLine size={20} />
+          <Button size="icon" onClick={handleAdd} className="shrink-0">
+            <RiAddLine size={18} />
           </Button>
         </div>
 
         <div className="flex flex-wrap gap-2 pt-2">
           {categories.map((cat) => (
-            <Badge
-              key={cat}
-              variant="secondary"
-              className="flex items-center gap-1.5 py-1.5 pl-3 pr-1.5 rounded-xl border font-bold text-sm"
-            >
+            <Badge key={cat} variant="secondary" className="flex items-center gap-1.5 py-1 pr-1">
               {cat}
               <button
                 onClick={() => handleRemove(cat)}
-                className="flex h-6 w-6 items-center justify-center rounded-lg transition-colors hover:bg-destructive hover:text-white"
+                className="flex h-5 w-5 items-center justify-center rounded-full transition-colors hover:bg-destructive hover:text-white ml-1"
                 aria-label={`Remover ${cat}`}
               >
-                <RiDeleteBin7Line size={14} />
+                <RiDeleteBin7Line size={12} />
               </button>
             </Badge>
           ))}
           {categories.length === 0 && (
-            <p className="w-full text-center py-6 text-sm text-muted-foreground italic">Nenhuma categoria criada.</p>
+            <p className="w-full text-center py-6 text-sm text-muted-foreground">Nenhuma categoria criada.</p>
           )}
         </div>
       </DialogContent>

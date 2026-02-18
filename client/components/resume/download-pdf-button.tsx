@@ -4,7 +4,7 @@ import { PDFDownloadLink } from "@react-pdf/renderer";
 import { ResumePDFDocument } from "./pdf-document";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { RiDownloadLine, RiLoader4Line } from "@remixicon/react";
+import { RiPrinterLine, RiLoader4Line } from "@remixicon/react";
 import { useEffect, useState } from "react";
 
 interface DownloadPDFButtonProps {
@@ -48,7 +48,8 @@ export function DownloadPDFButton({
           className,
         )}
       >
-        <RiDownloadLine size={16} /> {label}
+        {/* Replaced RiDownloadLine with RiPrinterLine as per instruction's implied change */}
+        <RiPrinterLine size={16} /> {label}
       </div>
     );
   }
@@ -68,7 +69,7 @@ export function DownloadPDFButton({
       fileName={fileName}
       className={cn(
         buttonVariants({ variant: "outline", size: "sm" }),
-        "gap-2 bg-primary text-primary-foreground hover:bg-primary/90 border-none shadow-lg shadow-primary/20 transition-all active:scale-95 no-underline",
+        "gap-2 transition-all no-underline shrink-0",
         className,
       )}
     >
@@ -81,8 +82,8 @@ export function DownloadPDFButton({
 
         return (
           <>
-            {loading ? <RiLoader4Line size={16} className="animate-spin" /> : <RiDownloadLine size={16} />}
-            {loading ? "..." : label}
+            {loading ? <RiLoader4Line size={16} className="animate-spin" /> : <RiPrinterLine size={16} />}
+            {loading ? "Gerando..." : "Baixar PDF"}
           </>
         );
       }}

@@ -13,8 +13,11 @@ import { revalidatePath } from "next/cache";
 export async function getDashboardData(userId: string) {
   const today = startOfDay(new Date());
 
-  // 1. Buscar Metas Diárias do usuário
-  const userGoals = await db.select().from(dailyGoals).where(eq(dailyGoals.userId, userId));
+  // 1. Buscar Metas Diárias do usuário ativas
+  const userGoals = await db
+    .select()
+    .from(dailyGoals)
+    .where(and(eq(dailyGoals.userId, userId), eq(dailyGoals.isActive, true)));
 
   // 2. Buscar quais dessas metas foram concluídas hoje
   const completionsToday = await db
@@ -22,14 +25,19 @@ export async function getDashboardData(userId: string) {
     .from(dailyGoalCompletions)
     .where(and(eq(dailyGoalCompletions.userId, userId), gte(dailyGoalCompletions.completedAt, today)));
 
-  // 3. Mapear metas para o formato esperado pelo componente
+  // 3. Mapear metas para o formato esperado pelo componente, incluindo XP
   const goalsSorted = userGoals.map((goal) => ({
     id: goal.id,
     title: goal.title,
+    targetXp: goal.targetXp,
     completed: completionsToday.some((c) => c.goalId === goal.id),
   }));
 
-  // 4. Resumo do Funil (Pipeline)
+  // 4. Cálculo de XP (Progresso)
+  const totalXp = userGoals.reduce((acc, g) => acc + (g.targetXp || 0), 0);
+  const currentXp = goalsSorted.filter((g) => g.completed).reduce((acc, g) => acc + (g.targetXp || 0), 0);
+
+  // 5. Resumo do Funil (Pipeline)
   const pipeline = await db
     .select({
       stage: jobs.stage,
@@ -39,14 +47,14 @@ export async function getDashboardData(userId: string) {
     .where(eq(jobs.userId, userId))
     .groupBy(jobs.stage);
 
-  // 5. Portais de Acesso Rápido (Links)
+  // 6. Portais de Acesso Rápido (Links)
   const userLinks = await db
     .select()
     .from(links)
     .where(and(eq(links.userId, userId), eq(links.category, "job_platform")))
     .limit(4);
 
-  // 6. Próximos Eventos
+  // 7. Próximos Eventos
   const upcomingEvents = await db
     .select()
     .from(events)
@@ -54,7 +62,7 @@ export async function getDashboardData(userId: string) {
     .orderBy(events.date)
     .limit(3);
 
-  // 7. Atividade Recente
+  // 8. Atividade Recente
   const recentActivities = await db
     .select()
     .from(activityLog)
@@ -62,8 +70,7 @@ export async function getDashboardData(userId: string) {
     .orderBy(desc(activityLog.createdAt))
     .limit(5);
 
-  // 8. Cálculo de Streak (Ofensiva)
-  // Buscamos todas as datas únicas de conclusões desse usuário
+  // 9. Cálculo de Streak (Ofensiva)
   const allCompletions = await db
     .select({ date: dailyGoalCompletions.completedAt })
     .from(dailyGoalCompletions)
@@ -71,14 +78,11 @@ export async function getDashboardData(userId: string) {
     .orderBy(desc(dailyGoalCompletions.completedAt));
 
   const uniqueDays = new Set(allCompletions.map((c) => startOfDay(new Date(c.date)).getTime()));
-
   const sortedDays = Array.from(uniqueDays).sort((a, b) => b - a);
 
   let streak = 0;
   let current = startOfDay(new Date());
 
-  // Se não fez nada hoje, começamos a checar a partir de ontem para manter o streak vivo
-  // mas só contamos se ele fez algo ontem.
   if (!uniqueDays.has(current.getTime())) {
     current.setDate(current.getDate() - 1);
   }
@@ -89,17 +93,19 @@ export async function getDashboardData(userId: string) {
       streak++;
       current.setDate(current.getDate() - 1);
     } else if (dayTimestamp < current.getTime()) {
-      break; // Quebra o streak
+      break;
     }
   }
 
   return {
     goals: goalsSorted,
+    totalXp,
+    currentXp,
     pipeline,
     links: userLinks,
     events: upcomingEvents,
     activities: recentActivities,
-    streak, // Ofensiva
+    streak,
   };
 }
 
@@ -211,6 +217,7 @@ export async function createGoalAction(userId: string, title: string) {
       .values({
         userId,
         title,
+        targetXp: 10, // Padrão
       })
       .returning();
 
@@ -228,4 +235,25 @@ export async function createGoalAction(userId: string, title: string) {
 
     throw new Error(`Erro no servidor: ${error.message || "Tente novamente mais tarde"}`);
   }
+}
+
+/**
+ * Atualiza uma meta diária.
+ */
+export async function updateGoalAction(userId: string, goalId: string, data: any) {
+  await db
+    .update(dailyGoals)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(dailyGoals.id, goalId), eq(dailyGoals.userId, userId)));
+  revalidatePath("/dashboard");
+  revalidatePath("/settings");
+}
+
+/**
+ * Exclui uma meta diária.
+ */
+export async function deleteGoalAction(userId: string, goalId: string) {
+  await db.delete(dailyGoals).where(and(eq(dailyGoals.id, goalId), eq(dailyGoals.userId, userId)));
+  revalidatePath("/dashboard");
+  revalidatePath("/settings");
 }

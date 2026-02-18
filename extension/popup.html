@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DevStreak</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <!-- Tela de Carregamento -->
+    <div id="tela-carregando" class="tela ativa">
+      <div class="logo-container">
+        <div class="logo-icon">🚀</div>
+        <span class="logo-texto">DevStreak</span>
+      </div>
+      <div class="spinner"></div>
+    </div>
+
+    <!-- Tela de Login Necessário -->
+    <div id="tela-login" class="tela">
+      <div class="cabecalho">
+        <div class="logo-container">
+          <div class="logo-icon">🚀</div>
+          <span class="logo-texto">DevStreak</span>
+        </div>
+      </div>
+
+      <div class="conteudo-login">
+        <div class="icone-aviso">🔒</div>
+        <h2>Faça login no DevStreak</h2>
+        <p>Acesse sua conta para capturar vagas diretamente do navegador.</p>
+        <button id="btn-abrir-devstreak" class="btn btn-primario">🔗 Abrir DevStreak</button>
+      </div>
+    </div>
+
+    <!-- Tela Principal -->
+    <div id="tela-principal" class="tela">
+      <!-- Cabeçalho -->
+      <div class="cabecalho">
+        <div class="logo-container">
+          <div class="logo-icon">🚀</div>
+          <span class="logo-texto">DevStreak</span>
+        </div>
+        <div class="usuario-info">
+          <span id="nome-usuario" class="nome-usuario"></span>
+          <div class="badges-container">
+            <div class="badge-conectado">
+              <span class="ponto-verde"></span>
+              Conectado
+            </div>
+            <div id="badge-perfil" class="badge-perfil oculto">
+              <span>🤖 Perfil OK</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vaga Detectada -->
+      <div id="secao-vaga-detectada" class="secao oculto">
+        <div class="tag-detectada">🎯 Vaga detectada nesta página</div>
+
+        <div class="card-vaga-detectada">
+          <div class="vaga-header">
+            <div class="fonte-badge" id="fonte-badge">LinkedIn</div>
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label">Título da Vaga</label>
+            <input type="text" id="input-titulo" class="campo-input" placeholder="Ex: Desenvolvedor Frontend" />
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label">Empresa</label>
+            <input type="text" id="input-empresa" class="campo-input" placeholder="Ex: Google" />
+          </div>
+          <div class="campo-grupo">
+            <label class="campo-label">Link da Vaga</label>
+            <input type="text" id="input-link" class="campo-input" placeholder="URL da vaga" />
+          </div>
+
+          <button id="btn-salvar-vaga" class="btn btn-primario btn-full">💾 Salvar no DevStreak</button>
+        </div>
+      </div>
+
+      <!-- Sem Vaga Detectada -->
+      <div id="secao-sem-vaga" class="secao oculto">
+        <div class="estado-vazio">
+          <div class="icone-vazio">💼</div>
+          <p class="estado-vazio-titulo">Nenhuma vaga detectada</p>
+          <p class="estado-vazio-subtitulo">
+            Navegue até uma vaga no LinkedIn, Gupy ou Indeed para capturá-la automaticamente.
+          </p>
+        </div>
+
+        <!-- Adicionar Manualmente -->
+        <div class="separador">
+          <span>ou adicione manualmente</span>
+        </div>
+
+        <div class="campo-grupo">
+          <label class="campo-label">Título da Vaga</label>
+          <input type="text" id="input-titulo-manual" class="campo-input" placeholder="Ex: Desenvolvedor Frontend" />
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Empresa</label>
+          <input type="text" id="input-empresa-manual" class="campo-input" placeholder="Ex: Google" />
+        </div>
+        <div class="campo-grupo">
+          <label class="campo-label">Link (opcional)</label>
+          <input type="text" id="input-link-manual" class="campo-input" placeholder="URL da vaga" />
+        </div>
+
+        <button id="btn-salvar-manual" class="btn btn-secundario btn-full">➕ Adicionar Vaga</button>
+      </div>
+
+      <!-- Automação / Busca -->
+      <div class="secao">
+        <div class="secao-titulo">🤖 Automação Inteligente</div>
+        <div id="status-busca" class="aviso-busca oculto">⚠️ Abra o LinkedIn Jobs para começar</div>
+        <button id="btn-busca-automatica" class="btn btn-secundario btn-full">🔍 Iniciar Busca Automática</button>
+        <p class="text-hint">Irá percorrer a lista procurando "Candidatura Simplificada"</p>
+      </div>
+
+      <!-- Vagas Recentes -->
+      <div class="secao">
+        <div class="secao-titulo">🕐 Vagas Recentes</div>
+        <div id="lista-vagas-recentes">
+          <div class="carregando-vagas">Carregando...</div>
+        </div>
+      </div>
+
+      <!-- Rodapé -->
+      <div class="rodape">
+        <button id="btn-abrir-app" class="btn-link">Abrir DevStreak completo ↗</button>
+      </div>
+    </div>
+
+    <!-- Toast de Feedback -->
+    <div id="toast" class="toast oculto">
+      <span id="toast-mensagem"></span>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

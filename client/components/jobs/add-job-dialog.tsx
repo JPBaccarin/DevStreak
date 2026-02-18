@@ -22,6 +22,9 @@ export function AddJobDialog({ userId }: { userId: string }) {
     const formData = new FormData(e.currentTarget);
 
     try {
+      const scheduledDateStr = formData.get("scheduledDate") as string;
+      const scheduledDate = scheduledDateStr ? new Date(scheduledDateStr) : undefined;
+
       await createJobAction({
         userId,
         title: formData.get("title") as string,
@@ -29,6 +32,7 @@ export function AddJobDialog({ userId }: { userId: string }) {
         link: formData.get("link") as string,
         stage: stage,
         description: formData.get("description") as string,
+        scheduledDate: scheduledDate,
       });
       toast.success("Vaga adicionada com sucesso!");
       setOpen(false);
@@ -43,7 +47,7 @@ export function AddJobDialog({ userId }: { userId: string }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="gap-2 font-bold px-6 shadow-lg shadow-primary/20">
+          <Button className="gap-2 font-bold h-9 px-6 shadow-lg shadow-primary/20">
             <RiAddLine size={20} />
             Adicionar Vaga
           </Button>
@@ -72,22 +76,38 @@ export function AddJobDialog({ userId }: { userId: string }) {
             </Label>
             <Input id="company" name="company" placeholder="Ex: Vercel" className="bg-background/50 border-border/50" />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="stage" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              Coluna / Status
-            </Label>
-            <Select value={stage} onValueChange={(v) => setStage(v || "applied")}>
-              <SelectTrigger className="bg-background/50 border-border/50">
-                <SelectValue placeholder="Selecione o status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="saved">Salvo</SelectItem>
-                <SelectItem value="applied">Candidatado</SelectItem>
-                <SelectItem value="interviewing">Entrevistando</SelectItem>
-                <SelectItem value="tech_test">Teste Técnico</SelectItem>
-                <SelectItem value="offer">Proposta</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="stage" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Status
+              </Label>
+              <Select value={stage} onValueChange={(v) => setStage(v || "applied")}>
+                <SelectTrigger className="bg-background/50 border-border/50">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="saved">Salvo</SelectItem>
+                  <SelectItem value="applied">Candidatado</SelectItem>
+                  <SelectItem value="interviewing">Entrevistando</SelectItem>
+                  <SelectItem value="tech_test">Teste Técnico</SelectItem>
+                  <SelectItem value="offer">Proposta</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label
+                htmlFor="scheduledDate"
+                className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+              >
+                Data (Opcional)
+              </Label>
+              <Input
+                id="scheduledDate"
+                name="scheduledDate"
+                type="datetime-local"
+                className="bg-background/50 border-border/50 text-xs"
+              />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="link" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">

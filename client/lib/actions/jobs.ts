@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
-import { jobs, activityLog } from "@/lib/db/schema";
+import { jobs, activityLog, events } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
@@ -22,15 +22,32 @@ export async function createJobAction(formData: {
   link?: string;
   stage: string;
   description?: string;
+  scheduledDate?: Date;
 }) {
-  await db.insert(jobs).values({
-    userId: formData.userId,
-    title: formData.title,
-    company: formData.company,
-    link: formData.link,
-    stage: formData.stage as any,
-    description: formData.description,
-  });
+  const [newJob] = await db
+    .insert(jobs)
+    .values({
+      userId: formData.userId,
+      title: formData.title,
+      company: formData.company,
+      link: formData.link,
+      stage: formData.stage as any,
+      description: formData.description,
+      scheduledDate: formData.scheduledDate,
+    })
+    .returning();
+
+  // Se tiver data, cria um evento
+  if (formData.scheduledDate) {
+    await db.insert(events).values({
+      userId: formData.userId,
+      jobId: newJob.id,
+      title: `${formData.stage === "interviewing" ? "Entrevista" : "Evento"}: ${formData.title}`,
+      date: formData.scheduledDate,
+      type: formData.stage === "interviewing" ? "interview" : "other",
+      location: formData.company,
+    });
+  }
 
   // Log activity
   await db.insert(activityLog).values({
@@ -46,11 +63,42 @@ export async function createJobAction(formData: {
 /**
  * Atualiza o status (stage) de uma vaga.
  */
-export async function updateJobStageAction(jobId: string, stage: string) {
-  await db
+export async function updateJobStageAction(jobId: string, stage: string, scheduledDate?: Date) {
+  const [updatedJob] = await db
     .update(jobs)
-    .set({ stage: stage as any, updatedAt: new Date() })
-    .where(eq(jobs.id, jobId));
+    .set({
+      stage: stage as any,
+      scheduledDate: scheduledDate || null,
+      updatedAt: new Date(),
+    })
+    .where(eq(jobs.id, jobId))
+    .returning();
+
+  // Se tiver data, cria ou atualiza o evento
+  if (scheduledDate) {
+    // Tenta encontrar evento existente para essa vaga
+    const existingEvent = await db.select().from(events).where(eq(events.jobId, jobId)).limit(1);
+
+    if (existingEvent.length > 0) {
+      await db
+        .update(events)
+        .set({
+          date: scheduledDate,
+          title: `${stage === "interviewing" ? "Entrevista" : "Evento"}: ${updatedJob.title}`,
+        })
+        .where(eq(events.id, existingEvent[0].id));
+    } else {
+      await db.insert(events).values({
+        userId: updatedJob.userId,
+        jobId: jobId,
+        title: `${stage === "interviewing" ? "Entrevista" : "Evento"}: ${updatedJob.title}`,
+        date: scheduledDate,
+        type: stage === "interviewing" ? "interview" : "other",
+        location: updatedJob.company,
+      });
+    }
+  }
+
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
 }
@@ -59,13 +107,39 @@ export async function updateJobStageAction(jobId: string, stage: string) {
  * Atualiza dados completos de uma vaga.
  */
 export async function updateJobAction(jobId: string, userId: string, data: any) {
-  await db
+  const [updatedJob] = await db
     .update(jobs)
     .set({
       ...data,
       updatedAt: new Date(),
     })
-    .where(and(eq(jobs.id, jobId), eq(jobs.userId, userId)));
+    .where(and(eq(jobs.id, jobId), eq(jobs.userId, userId)))
+    .returning();
+
+  // Sincroniza evento se a data mudou
+  if (data.scheduledDate) {
+    const existingEvent = await db.select().from(events).where(eq(events.jobId, jobId)).limit(1);
+
+    if (existingEvent.length > 0) {
+      await db
+        .update(events)
+        .set({
+          date: data.scheduledDate,
+          title: `${updatedJob.stage === "interviewing" ? "Entrevista" : "Evento"}: ${updatedJob.title}`,
+        })
+        .where(eq(events.id, existingEvent[0].id));
+    } else {
+      await db.insert(events).values({
+        userId,
+        jobId,
+        title: `${updatedJob.stage === "interviewing" ? "Entrevista" : "Evento"}: ${updatedJob.title}`,
+        date: data.scheduledDate,
+        type: updatedJob.stage === "interviewing" ? "interview" : "other",
+        location: updatedJob.company,
+      });
+    }
+  }
+
   revalidatePath("/jobs");
   revalidatePath("/dashboard");
 }

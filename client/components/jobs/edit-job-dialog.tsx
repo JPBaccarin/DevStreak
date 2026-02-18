@@ -22,21 +22,34 @@ export function EditJobDialog({ job, userId }: { job: any; userId: string }) {
     const formData = new FormData(e.currentTarget);
 
     try {
+      const scheduledDateStr = formData.get("scheduledDate") as string;
+      const scheduledDate = scheduledDateStr ? new Date(scheduledDateStr) : undefined;
+
       await updateJobAction(job.id, userId, {
         title: formData.get("title") as string,
         company: formData.get("company") as string,
         link: formData.get("link") as string,
         stage: stage,
         description: formData.get("description") as string,
+        scheduledDate: scheduledDate,
       });
       toast.success("Vaga atualizada!");
       setOpen(false);
-      window.location.reload(); // Simplificado para atualizar o board
+      window.location.reload();
     } catch (error) {
       toast.error("Erro ao atualizar vaga.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const formatDateForInput = (dateString?: string) => {
+    if (!dateString) return "";
+    const date = new Date(dateString);
+    // Ajuste para o fuso horário local para o input datetime-local
+    const offset = date.getTimezoneOffset();
+    const adjustedDate = new Date(date.getTime() - offset * 60 * 1000);
+    return adjustedDate.toISOString().slice(0, 16);
   };
 
   return (
@@ -80,23 +93,40 @@ export function EditJobDialog({ job, userId }: { job: any; userId: string }) {
               className="bg-background/50 border-border/50"
             />
           </div>
-          <div className="grid gap-2">
-            <Label htmlFor="stage" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-              Coluna / Status
-            </Label>
-            <Select value={stage} onValueChange={(v) => setStage(v)}>
-              <SelectTrigger className="bg-background/50 border-border/50">
-                <SelectValue placeholder="Selecione o status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="saved">Salvo</SelectItem>
-                <SelectItem value="applied">Candidatado</SelectItem>
-                <SelectItem value="interviewing">Entrevistando</SelectItem>
-                <SelectItem value="tech_test">Teste Técnico</SelectItem>
-                <SelectItem value="offer">Proposta</SelectItem>
-                <SelectItem value="rejected">Rejeitado</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="stage" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                Status
+              </Label>
+              <Select value={stage} onValueChange={(v) => setStage(v)}>
+                <SelectTrigger className="bg-background/50 border-border/50">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="saved">Salvo</SelectItem>
+                  <SelectItem value="applied">Candidatado</SelectItem>
+                  <SelectItem value="interviewing">Entrevistando</SelectItem>
+                  <SelectItem value="tech_test">Teste Técnico</SelectItem>
+                  <SelectItem value="offer">Proposta</SelectItem>
+                  <SelectItem value="rejected">Rejeitado</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-2">
+              <Label
+                htmlFor="scheduledDate"
+                className="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+              >
+                Data (Opcional)
+              </Label>
+              <Input
+                id="scheduledDate"
+                name="scheduledDate"
+                type="datetime-local"
+                defaultValue={formatDateForInput(job.scheduledDate)}
+                className="bg-background/50 border-border/50 text-xs"
+              />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="link" className="text-xs font-bold uppercase tracking-widest text-muted-foreground">

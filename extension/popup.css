@@ -1,0 +1,674 @@
+/* ============================================
+   DevStreak Extension - Popup Styles
+   Design premium com tema laranja/escuro
+   ============================================ */
+
+/* Importação de fonte */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+/* Variáveis de design - cores em HEX/RGB para compatibilidade com Chrome */
+:root {
+  --primario: #e07b39;
+  --primario-hover: #c96a2a;
+  --primario-suave: rgba(224, 123, 57, 0.12);
+  --fundo: #161b27;
+  --fundo-card: #1e2435;
+  --fundo-input: #191e2c;
+  --borda: rgba(255, 255, 255, 0.1);
+  --borda-foco: rgba(224, 123, 57, 0.5);
+  --texto: #f5f6fa;
+  --texto-suave: #9ba3b8;
+  --texto-muted: #6b7494;
+  --sucesso: #4ade80;
+  --erro: #f87171;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-lg: 12px;
+  --sombra: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Reset e base */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  width: 360px;
+  min-height: 200px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ============================================
+   Telas (estados)
+   ============================================ */
+.tela {
+  display: none;
+  flex-direction: column;
+  animation: fadeIn 0.2s ease;
+}
+
+.tela.ativa {
+  display: flex;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================
+   Tela de Carregamento
+   ============================================ */
+#tela-carregando {
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 24px;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--borda);
+  border-top-color: var(--primario);
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ============================================
+   Logo
+   ============================================ */
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--primario);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px var(--primario-suave);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.logo-texto {
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--texto);
+}
+
+/* ============================================
+   Cabeçalho
+   ============================================ */
+.cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borda);
+  background: var(--fundo-card);
+}
+
+.usuario-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.nome-usuario {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge-conectado {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--sucesso);
+}
+
+.badges-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-perfil {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--primario);
+  background: var(--primario-suave);
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(224, 123, 57, 0.2);
+}
+
+.ponto-verde {
+  width: 6px;
+  height: 6px;
+  background: var(--sucesso);
+  border-radius: 50%;
+  animation: pulsar 2s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.8);
+  }
+}
+
+/* ============================================
+   Tela de Login
+   ============================================ */
+#tela-login {
+  min-height: 280px;
+}
+
+.conteudo-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 24px;
+  gap: 12px;
+}
+
+.icone-aviso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  background: var(--primario-suave);
+  border-radius: var(--radius-lg);
+  margin-bottom: 4px;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.conteudo-login h2 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.conteudo-login p {
+  font-size: 12px;
+  color: var(--texto-suave);
+  max-width: 240px;
+  line-height: 1.6;
+}
+
+/* ============================================
+   Seções
+   ============================================ */
+.secao {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.secao:last-child {
+  border-bottom: none;
+}
+
+.secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--texto-muted);
+  margin-bottom: 10px;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* ============================================
+   Tag de Detecção
+   ============================================ */
+.tag-detectada {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--primario-suave);
+  color: var(--primario);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  border-radius: 100px;
+  margin-bottom: 10px;
+  border: 1px solid var(--primario) / 0.2;
+}
+
+/* ============================================
+   Card de Vaga Detectada
+   ============================================ */
+.card-vaga-detectada {
+  background: var(--fundo-card);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vaga-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+}
+
+.fonte-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primario);
+  background: var(--primario-suave);
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+
+/* ============================================
+   Campos de Formulário
+   ============================================ */
+.campo-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.campo-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--texto-muted);
+}
+
+.campo-input {
+  background: var(--fundo-input);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--texto);
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.campo-input:focus {
+  border-color: var(--borda-foco);
+  box-shadow: 0 0 0 2px var(--primario-suave);
+}
+
+.campo-input::placeholder {
+  color: var(--texto-muted);
+}
+
+/* ============================================
+   Botões
+   ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  letter-spacing: 0.2px;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn-primario {
+  background: var(--primario);
+  color: white;
+}
+
+.btn-primario:hover {
+  background: var(--primario-hover);
+  box-shadow: 0 2px 12px var(--primario-suave);
+}
+
+.btn-secundario {
+  background: var(--fundo-card);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+}
+
+.btn-secundario:hover {
+  background: var(--fundo-input);
+  border-color: var(--borda-foco);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  color: var(--texto-muted);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 0;
+  transition: color 0.15s ease;
+}
+
+.btn-link:hover {
+  color: var(--primario);
+}
+
+/* ============================================
+   Separador
+   ============================================ */
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+}
+
+.separador::before,
+.separador::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--borda);
+}
+
+.separador span {
+  font-size: 10px;
+  color: var(--texto-muted);
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+/* ============================================
+   Estado Vazio
+   ============================================ */
+.estado-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 20px 8px 8px;
+  gap: 8px;
+}
+
+.icone-vazio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: var(--fundo-card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--borda);
+  margin-bottom: 4px;
+  font-size: 26px;
+  line-height: 1;
+}
+
+.estado-vazio-titulo {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.estado-vazio-subtitulo {
+  font-size: 11px;
+  color: var(--texto-muted);
+  max-width: 240px;
+  line-height: 1.6;
+}
+
+/* ============================================
+   Lista de Vagas Recentes
+   ============================================ */
+.carregando-vagas {
+  font-size: 11px;
+  color: var(--texto-muted);
+  text-align: center;
+  padding: 8px 0;
+}
+
+.vaga-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  transition: background 0.15s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.vaga-item:hover {
+  background: var(--fundo-card);
+}
+
+.vaga-item-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  background: var(--primario-suave);
+  border-radius: var(--radius-sm);
+  flex-shrink: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.vaga-item-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.vaga-item-titulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vaga-item-empresa {
+  font-size: 10px;
+  color: var(--texto-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vaga-item-status {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 2px 6px;
+  border-radius: 100px;
+  flex-shrink: 0;
+}
+
+.status-saved {
+  background: rgba(99, 130, 210, 0.2);
+  color: #8fa8e0;
+}
+.status-applied {
+  background: rgba(56, 189, 248, 0.2);
+  color: #60c8f5;
+}
+.status-interviewing {
+  background: rgba(74, 222, 128, 0.2);
+  color: #4ade80;
+}
+.status-offer {
+  background: rgba(224, 123, 57, 0.2);
+  color: #e07b39;
+}
+.status-rejected {
+  background: rgba(248, 113, 113, 0.2);
+  color: #f87171;
+}
+
+.sem-vagas {
+  font-size: 11px;
+  color: var(--texto-muted);
+  text-align: center;
+  padding: 8px 0;
+}
+
+/* ============================================
+   Rodapé
+   ============================================ */
+.rodape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--borda);
+  background: var(--fundo-card);
+}
+
+/* ============================================
+   Toast de Feedback
+   ============================================ */
+.toast {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--fundo-card);
+  color: var(--texto);
+  border: 1px solid var(--borda);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--sombra);
+  z-index: 1000;
+  animation: slideUp 0.2s ease;
+  white-space: nowrap;
+}
+
+.toast.sucesso {
+  border-color: var(--sucesso);
+  color: var(--sucesso);
+}
+
+.toast.erro {
+  border-color: var(--erro);
+  color: var(--erro);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.aviso-busca {
+  background: rgba(234, 179, 8, 0.1);
+  color: #eab308;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 10px;
+  border: 1px solid rgba(234, 179, 8, 0.2);
+}
+
+.text-hint {
+  font-size: 10px;
+  color: var(--texto-muted);
+  text-align: center;
+  margin-top: 8px;
+  font-style: italic;
+}
+
+.btn-ativo {
+  background: var(--sucesso) !important;
+  color: var(--fundo) !important;
+  border-color: var(--sucesso) !important;
+}

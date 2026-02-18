@@ -143,12 +143,7 @@ export default function ResumeEditor({ resumeId, userId, masterData, resumeDetai
             skills={skills}
             languages={languages}
             fileName={fileName}
-            label={
-              <>
-                <RiPrinterLine size={18} /> DOWNLOAD PDF
-              </>
-            }
-            className="gap-2"
+            className="bg-primary text-primary-foreground border-none hover:bg-primary/90"
           />
           <Button className="gap-2 bg-primary shadow-sm" onClick={handleSave} disabled={loading} size="sm">
             <RiSave3Line size={18} />

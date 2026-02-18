@@ -52,21 +52,17 @@ export function CreateResumeDialog({ userId, children }: CreateResumeDialogProps
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger
-        className={
-          children ? undefined : buttonVariants({ className: "gap-2 font-black px-6 shadow-lg shadow-primary/20 h-10" })
-        }
-      >
+      <DialogTrigger className={children ? undefined : buttonVariants({ className: "gap-2 font-bold px-4 h-9" })}>
         {children ? (
           children
         ) : (
           <div className="flex items-center gap-2">
-            <RiAddLine size={20} />
+            <RiAddLine size={16} />
             Criar Nova Versão
           </div>
         )}
       </DialogTrigger>
-      <DialogContent className="border-none ring-1 ring-border/50 bg-card/90 backdrop-blur-xl shadow-2xl rounded-3xl">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Nova Versão de Currículo</DialogTitle>
           <DialogDescription>

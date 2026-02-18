@@ -35,66 +35,61 @@ export function MasterProfilePanel({ userId, data }: MasterProfilePanelProps) {
   ];
 
   return (
-    <div className="flex flex-col h-full bg-card/20 backdrop-blur-xl border-none ring-1 ring-border/50 rounded-3xl overflow-hidden shadow-2xl">
-      {/* Header Premium */}
-      <div className="p-8 pb-6 bg-linear-to-b from-primary/5 to-transparent relative">
-        <div className="absolute top-0 right-0 p-4 opacity-5">
-          <RiDatabase2Line size={80} />
+    <div className="flex h-[calc(100vh-200px)] min-h-125 bg-background border rounded-lg overflow-hidden">
+      {/* Sidebar de Navegação */}
+      <aside className="w-64 border-r bg-muted/20 flex flex-col py-6 gap-1 px-3 shrink-0">
+        <div className="px-3 mb-6">
+          <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-1">Navegação</h3>
+          <p className="text-[10px] text-muted-foreground/70">Gerencie suas informações</p>
         </div>
-        <div className="flex items-center gap-3 mb-2">
-          <div className="h-8 w-8 rounded-xl bg-primary/10 flex items-center justify-center text-primary shadow-inner">
-            <RiDatabase2Line size={18} />
+
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                "flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors text-left",
+                isActive ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              <Icon size={18} />
+              {tab.label}
+            </button>
+          );
+        })}
+      </aside>
+
+      {/* Conteúdo Principal */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <header className="px-8 py-6 border-b flex items-center justify-between bg-card shrink-0">
+          <div>
+            <h2 className="text-lg font-bold flex items-center gap-2">
+              {tabs.find((t) => t.id === activeTab)?.icon && (
+                <span className="text-primary">
+                  {(() => {
+                    const Icon = tabs.find((t) => t.id === activeTab)?.icon!;
+                    return <Icon size={20} />;
+                  })()}
+                </span>
+              )}
+              {tabs.find((t) => t.id === activeTab)?.label}
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              {activeTab === "personal" && "Informações básicas de contato e resumo."}
+              {activeTab === "education" && "Histórico acadêmico e certificações."}
+              {activeTab === "projects" && "Projetos relevantes e portfólio."}
+              {activeTab === "skills" && "Competências técnicas e ferramentas."}
+              {activeTab === "languages" && "Idiomas e nível de proficiência."}
+            </p>
           </div>
-          <h2 className="text-lg font-black tracking-tight uppercase italic">Master Data</h2>
-        </div>
-        <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest leading-relaxed">
-          Fonte única de verdade para todos os seus currículos direcionados.
-        </p>
-      </div>
+        </header>
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Navegação por Ícones Lateral */}
-        <aside className="w-20 border-r border-border/10 flex flex-col items-center py-6 gap-4 bg-background/20">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={cn(
-                  "group relative p-3 rounded-2xl transition-all duration-300",
-                  isActive
-                    ? "bg-primary text-white shadow-lg shadow-primary/20 scale-110"
-                    : "text-muted-foreground hover:bg-card hover:text-foreground",
-                )}
-                title={tab.label}
-              >
-                <Icon size={20} />
-                {!isActive && (
-                  <span className="absolute left-full ml-4 px-2 py-1 bg-popover text-popover-foreground text-[10px] font-bold rounded opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap pointer-events-none shadow-xl border border-border/50">
-                    {tab.label}
-                  </span>
-                )}
-                {isActive && (
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1 h-4 bg-white rounded-l-full" />
-                )}
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Conteúdo com Scroll */}
-        <ScrollArea className="flex-1 bg-background/10">
-          <div className="p-8">
-            <div className="mb-8">
-              <h3 className="text-sm font-black uppercase tracking-[0.2em] text-foreground/80 mb-1">
-                {tabs.find((t) => t.id === activeTab)?.label}
-              </h3>
-              <div className="h-1 w-12 bg-primary rounded-full shadow-sm shadow-primary/30" />
-            </div>
-
-            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 ease-out">
+        <ScrollArea className="flex-1 min-h-0 bg-card/50">
+          <div className="p-8 pb-40  max-w-4xl flex flex-col">
+            <div className="animate-in fade-in duration-300 ">
               {activeTab === "personal" && (
                 <PersonalInfoForm userId={userId} initialData={data.profile || {}} userName={data.userName} />
               )}

@@ -90,6 +90,14 @@ export async function deleteEducationAction(id: string, userId: string) {
   revalidatePath("/resume");
 }
 
+export async function updateEducationAction(id: string, userId: string, data: any) {
+  await db
+    .update(resumeEducation)
+    .set({ ...data })
+    .where(and(eq(resumeEducation.id, id), eq(resumeEducation.userId, userId)));
+  revalidatePath("/resume");
+}
+
 /**
  * CRUD para Projetos
  */
@@ -100,6 +108,14 @@ export async function addProjectAction(userId: string, data: any) {
 
 export async function deleteProjectAction(id: string, userId: string) {
   await db.delete(resumeProjects).where(and(eq(resumeProjects.id, id), eq(resumeProjects.userId, userId)));
+  revalidatePath("/resume");
+}
+
+export async function updateProjectAction(id: string, userId: string, data: any) {
+  await db
+    .update(resumeProjects)
+    .set({ ...data })
+    .where(and(eq(resumeProjects.id, id), eq(resumeProjects.userId, userId)));
   revalidatePath("/resume");
 }
 
@@ -116,6 +132,14 @@ export async function deleteSkillAction(id: string, userId: string) {
   revalidatePath("/resume");
 }
 
+export async function updateSkillAction(id: string, userId: string, data: any) {
+  await db
+    .update(resumeSkills)
+    .set({ ...data })
+    .where(and(eq(resumeSkills.id, id), eq(resumeSkills.userId, userId)));
+  revalidatePath("/resume");
+}
+
 /**
  * CRUD para Idiomas
  */
@@ -126,6 +150,14 @@ export async function addLanguageAction(userId: string, data: any) {
 
 export async function deleteLanguageAction(id: string, userId: string) {
   await db.delete(resumeLanguages).where(and(eq(resumeLanguages.id, id), eq(resumeLanguages.userId, userId)));
+  revalidatePath("/resume");
+}
+
+export async function updateLanguageAction(id: string, userId: string, data: any) {
+  await db
+    .update(resumeLanguages)
+    .set({ ...data })
+    .where(and(eq(resumeLanguages.id, id), eq(resumeLanguages.userId, userId)));
   revalidatePath("/resume");
 }
 
